@@ -1,6 +1,6 @@
 # Backend Biblioteca EP
 
-Backend modular con **NestJS 11**, **TypeScript**, **Prisma** y **PostgreSQL**. Scaffold de arquitectura base alineado con `biblioteca-legal-backend`, sin módulos de negocio implementados.
+Backend modular con **NestJS 11**, **TypeScript**, **Prisma** y **PostgreSQL**. Arquitectura base alineada con `biblioteca-legal-backend`, con módulo de autenticación de usuarios internos implementado.
 
 ## Stack
 
@@ -32,11 +32,9 @@ src/{feature}/
 └── dto/
 ```
 
-**Infraestructura activa:** ConfigModule, EventEmitterModule, PrismaModule, health check.
+**Infraestructura activa:** ConfigModule, EventEmitterModule, PrismaModule, AuthModule, UsersModule, health check.
 
-**Pendiente (preparado):** auth JWT/Passport, integraciones GCS/Cloudinary/Resend, módulos de dominio.
-
-Consulta los README en `src/auth/` y `src/common/` para extensiones planificadas.
+**Pendiente:** integraciones GCS/Cloudinary/Resend, módulos de dominio.
 
 ## Requisitos
 
@@ -91,6 +89,27 @@ npm run start:dev
 | `npm run prisma:generate` | Generar cliente Prisma |
 | `npm run prisma:migrate:local` | Migraciones contra Postgres local |
 | `npm run prisma:deploy` | Migraciones en producción |
+| `npm run seed:admin` | Crear el primer administrador (tema `SISTEMA`) |
+
+## Flujo de ramas (GitHub)
+
+Repo: [Universitas-Services/biblioteca-legal-backend-V2](https://github.com/Universitas-Services/biblioteca-legal-backend-V2)
+
+| Rama | Uso |
+|------|-----|
+| `main` | Estable; solo merges vía PR desde `dev` |
+| `dev` | Integración diaria del equipo |
+| `feat/...` | Features puntuales (ej. `feat/auth`, `feat/curaduria`) |
+
+Flujo típico:
+
+1. `git checkout dev && git pull origin dev`
+2. `git checkout -b feat/nombre-corto`
+3. Commit y `git push -u origin feat/nombre-corto`
+4. Abrir PR hacia `dev` (`gh pr create --base dev`)
+5. Cuando `dev` esté listo para release: PR `dev` → `main`
+
+CI (lint, test, build) corre en push/PR a `main` y `dev`. **No** hay deploy a Render en esta fase.
 
 ## Despliegue
 
@@ -116,22 +135,21 @@ El contenedor ejecuta `prisma migrate deploy` antes de `start:prod`.
 
 El workflow `.github/workflows/ci.yml` ejecuta lint, test y build en push/PR a `main` y `dev`.
 
-Para activar deploy automático a Render, descomenta el job `deploy` y configura el secret `RENDER_DEPLOY_HOOK`.
+Deploy a Render está preparado en el workflow (comentado). Activarlo solo cuando corresponda.
 
 ## Convenciones
 
 - Acceso a datos vía `PrismaService.client` (sin capa repository).
 - DTOs con `class-validator` para entrada/salida.
 - Guards y decorators compartidos en `src/common/`.
-- Auth en `src/auth/` cuando lo implementes.
+- Auth/JWT en `src/auth/`; alta de usuarios internos en `src/users/` (solo `ADMINISTRADOR`).
 - Nuevos módulos se registran en `src/app.module.ts`.
 
 ## Próximos pasos sugeridos
 
-1. Implementar `AuthModule` (JWT, guards, `@Roles`, `@CurrentUser`).
-2. Añadir modelos Prisma y migraciones por dominio.
-3. Crear módulos de feature siguiendo el patrón controller/service/dto.
-4. Integrar GCS, Cloudinary o Resend según necesidad.
+1. Añadir modelos Prisma y migraciones por dominio.
+2. Crear módulos de feature siguiendo el patrón controller/service/dto.
+3. Integrar GCS, Cloudinary o Resend según necesidad.
 
 ## Referencia
 

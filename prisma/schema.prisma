@@ -8,9 +8,53 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-/// Registro interno para validar el pipeline de migraciones.
-/// No es lógica de negocio; se puede retirar al añadir modelos de dominio.
-model SchemaMeta {
-  id        Int      @id @default(1)
+enum RolUsuario {
+  CURADOR
+  COORDINADOR_CURADURIA
+  REVISOR
+  SUPERVISOR_JURIDICO
+  SUPERVISOR_EDITORIAL
+  SUPERVISOR_SEO
+  ADMINISTRADOR
+  GESTOR_IA
+}
+
+model Usuario {
+  id                   String    @id @default(uuid())
+  email                String    @unique
+  passwordHash         String
+  nombres              String
+  apellidos            String
+  isActivo             Boolean   @default(true)
+  mustChangePassword   Boolean   @default(true)
+  resetPasswordToken   String?
+  resetPasswordExpires DateTime?
+
+  asignaciones  AsignacionFuncional[]
+  refreshTokens RefreshToken[]
+
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model AsignacionFuncional {
+  id            String     @id @default(uuid())
+  usuarioId     String
+  usuario       Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  rol           RolUsuario
+  temaPrincipal String
+
+  createdAt DateTime @default(now())
+
+  @@unique([usuarioId, rol, temaPrincipal])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 }

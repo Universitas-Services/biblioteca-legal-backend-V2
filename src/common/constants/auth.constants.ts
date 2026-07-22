@@ -1,0 +1,5 @@
+export const SISTEMA_TEMA = 'SISTEMA';
+
+export const JWT_ACCESS_EXPIRES_DEFAULT = '15m';
+export const JWT_REFRESH_EXPIRES_DEFAULT = '7d';
+export const RESET_PASSWORD_EXPIRES_HOURS = 1;
