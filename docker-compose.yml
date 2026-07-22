@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: biblioteca_ep_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: rootpassword
+      POSTGRES_DB: biblioteca_ep
+    ports:
+      # 5434 en el host para no chocar con otros Postgres locales (5432, 5433)
+      - '5434:5432'
+    volumes:
+      - biblioteca_ep_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U admin -d biblioteca_ep']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  biblioteca_ep_postgres_data:

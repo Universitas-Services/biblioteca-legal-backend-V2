@@ -1,0 +1,54 @@
+name: CI Pipeline - Backend Biblioteca EP
+
+on:
+  push:
+    branches: ['main', 'dev']
+  pull_request:
+    branches: ['main', 'dev']
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Usar npm 10.8.2
+        run: npm install -g npm@10.8.2
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar cliente Prisma
+        run: npx prisma generate
+
+      - name: Ejecutar Linter
+        run: npm run lint
+
+      - name: Ejecutar Pruebas
+        run: npm run test
+
+      - name: Construir la aplicación
+        run: npm run build
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # DESPLIEGUE (activar cuando configures Render)
+  # ───────────────────────────────────────────────────────────────────────────
+  # deploy:
+  #   name: Deploy to Render
+  #   runs-on: ubuntu-latest
+  #   needs: build-and-test
+  #   if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+  #   steps:
+  #     - name: Disparar Deploy Hook de Render
+  #       run: |
+  #         curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
+  #         echo "Se ha notificado a Render para que comience el despliegue."
